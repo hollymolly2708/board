@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Post</title>
+</head>
+<body>
+
+<h2>Create New Post</h2>
+
+<form method="post" th:action="@{/board/create}">
+    Author: <input type="text" name="author"><br><br>
+    Password: <input type="password" name="password"><br><br>
+    Title: <input type="text" name="title"><br><br>
+    Content:<br>
+    <textarea name="content" rows="5" cols="50"></textarea><br><br>
+    <button type="submit">Submit</button>
+</form>
+
+<br>
+<a href="/board/list">Back to List</a>
+
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Board List</title>
+
+</head>
+<body>
+
+<h1>Board List Page</h1>
+
+<ul>
+    <li th:each="b : ${boards}">
+        <span th:text="${b.id}"></span>
+        <a th:href="@{/board/detail/{id}(id=${b.id})}"
+           th:text="${b.title}">title</a>
+        | <span th:text="${b.author}"></span>
+        | <span th:text="${b.views}"></span>
+        | <span th:text="${b.createdAt}"></span>
+    </li>
+</ul>
+
+</body>
+</html>

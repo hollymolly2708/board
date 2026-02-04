@@ -2,7 +2,6 @@ package com.example.board.service;
 
 import com.example.board.dto.BoardDto;
 import com.example.board.mapper.BoardMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -37,8 +36,8 @@ public class BoardService {
     }
 
     public boolean delete(Long id, String password) {
-        BoardDto origin = boardMapper.findById(id);
-        if (!origin.getPassword().equals(password)) return false;
+        BoardDto board = boardMapper.findById(id);
+        if (!board.getPassword().equals(password)) return false;
         boardMapper.softDelete(id);
         return true;
     }

@@ -2,13 +2,12 @@ package com.example.board.controller;
 
 import com.example.board.dto.BoardDto;
 import com.example.board.service.BoardService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -30,29 +29,48 @@ public class BoardController {
         return "detail";
     }
 
+
     @GetMapping("/create")
-    public String createForm() {
+    public String createForm(Model model) {
+        model.addAttribute("board", new BoardDto());
         return "create";
     }
 
+
     @PostMapping("/create")
-    public String create(BoardDto board) {
+    public String create(
+            @Valid @ModelAttribute("board") BoardDto board,
+            BindingResult bindingResult
+    ) {
+        if (bindingResult.hasErrors()) {
+            return "create";
+        }
+
         boardService.create(board);
         return "redirect:/board/list";
     }
 
     @PostMapping("/edit")
-    public String edit(BoardDto board, String password, RedirectAttributes ra) {
+    public String edit(@Valid @ModelAttribute("board") BoardDto board,
+                       BindingResult bindingResult,
+                       String password,
+                       Model model,
+                       RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("board", boardService.detail(board.getId()));
+            return "detail";
+        }
         if (!boardService.update(board, password)) {
-            ra.addFlashAttribute("error", "Wrong password");
+            redirectAttributes.addFlashAttribute("error", "Wrong password");
         }
         return "redirect:/board/detail/" + board.getId();
     }
 
+
     @PostMapping("/delete")
-    public String delete(Long id, String password, RedirectAttributes ra) {
+    public String delete(Long id, String password, RedirectAttributes redirectAttributes) {
         if (!boardService.delete(id, password)) {
-            ra.addFlashAttribute("error", "Wrong password");
+            redirectAttributes.addFlashAttribute("error", "Wrong password");
             return "redirect:/board/detail/" + id;
         }
         return "redirect:/board/list";

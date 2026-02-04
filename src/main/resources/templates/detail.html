@@ -3,66 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <title>Post Detail</title>
-
-    <style>
-        body {font-family: Arial;background:#f5f7fa;padding:30px;}
-        .container {max-width:800px;margin:auto;background:white;padding:24px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08);}
-        .meta {color:#666;font-size:14px;}
-        input, textarea {width:100%;padding:10px;margin:6px 0 14px;border-radius:6px;border:1px solid #ccc;}
-        button {background:#2563eb;color:white;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;}
-        .btn-danger {background:#dc2626;}
-        hr {border:none;border-top:1px solid #eee;margin:20px 0;}
-        a {color:#2563eb;text-decoration:none;}
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link th:href="@{/css/detail.css}" rel="stylesheet">
 </head>
-
 <body>
-<div class="container">
-
-    <h2 th:text="${board.title}"></h2>
-
-    <div class="meta">
-        Author: <span th:text="${board.author}"></span><br>
-        Views: <span th:text="${board.views}"></span><br>
-        Created: <span th:text="${#temporals.format(board.createdAt,'dd MMM yyyy HH:mm')}"></span><br>
-        <span th:if="${board.updatedAt != null}">
-Updated: <span th:text="${#temporals.format(board.updatedAt,'dd MMM yyyy HH:mm')}"></span>
-</span>
+<div class="hero">
+    <h1>📌 Post Detail</h1>
+    <p>Read. Update. Control.</p>
+</div>
+<div class="container mb-5" style="max-width:1000px;">
+    <a th:href="@{/board/list}" class="btn btn-outline-light back-btn mb-4">
+        ← Back to Board
+    </a>
+    <!-- MAIN CARD -->
+    <div class="glass-card mb-4">
+        <div class="post-title"
+             th:text="${board.title}">
+        </div>
+        <div class="meta-row">
+            <div class="meta-pill">
+                # <span th:text="${board.id}"></span>
+            </div>
+            <div class="meta-pill">
+                👤 <span th:text="${board.author}"></span>
+            </div>
+            <div class="meta-pill">
+                👁 <span th:text="${board.views}"></span> views
+            </div>
+            <div class="meta-pill">
+                🕒 Created : <span th:text="${#temporals.format(board.createdAt,'dd MMM yyyy HH:mm')}"></span>
+            </div>
+            <div class="meta-pill"
+                 th:if="${board.updatedAt != null}">
+                ✏️ Last Update : <span th:text="${#temporals.format(board.updatedAt,'dd MMM yyyy HH:mm')}"></span>
+            </div>
+        </div>
+        <div class="content-box"
+             th:text="${board.content}">
+        </div>
     </div>
-
-    <hr>
-
-    <p th:text="${board.content}"></p>
-
-    <hr>
-
-    <h3>Edit Post</h3>
-
-    <form method="post" action="/board/edit">
-        <input type="hidden" name="id" th:value="${board.id}">
-        Title
-        <input name="title" th:value="${board.title}">
-        Content
-        <textarea name="content" rows="5"
-                  th:text="${board.content}"></textarea>
-        Password
-        <input type="password" name="password">
-        <button>Edit</button>
-    </form>
-
-    <hr>
-
-    <h3>Delete</h3>
-    <form method="post" action="/board/delete"
-          onsubmit="return confirm('Delete this post?');">
-        <input type="hidden" name="id" th:value="${board.id}">
-        <input type="password" name="password">
-        <button class="btn-danger">Delete</button>
-    </form>
-
-    <br>
-    <a th:href="@{/board/list}">← Back</a>
-
+    <!-- ACTION GRID -->
+    <div class="row g-4">
+        <!-- EDIT -->
+        <div class="col-md-6">
+            <div class="glass-card h-100">
+                <div class="section-title">✏️ Edit Post</div>
+                <form method="post"
+                      th:action="@{/board/edit}"
+                      th:object="${board}">
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{author}">
+                    <div class="mb-3">
+                        <label>Title</label>
+                        <input class="form-control" th:field="*{title}" maxlength="100">
+                        <div class="text-danger mt-1"
+                             th:if="${#fields.hasErrors('title')}"
+                             th:errors="*{title}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Content</label>
+                        <textarea class="form-control" rows="5" th:field="*{content}"
+                        ></textarea>
+                        <div class="text-danger mt-1"
+                             th:if="${#fields.hasErrors('content')}"
+                             th:errors="*{content}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Password</label>
+                        <input type="password"
+                               class="form-control"
+                               name="password"
+                               required>
+                        <div class="text-danger mt-1"
+                             th:if="${#fields.hasErrors('password')}"
+                             th:errors="*{password}">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100">
+                        Update Post
+                    </button>
+                </form>
+            </div>
+        </div>
+        <!-- DELETE -->
+        <div class="col-md-6">
+            <div class="glass-card h-100">
+                <div class="section-title text-danger">🗑 Delete Post</div>
+                <form method="post"
+                      action="/board/delete"
+                      onsubmit="return confirm('Delete this post?');">
+                    <input type="hidden" name="id" th:value="${board.id}">
+                    <div class="mb-3">
+                        <label>Password</label>
+                        <input type="password" class="form-control" name="password">
+                    </div>
+                    <button class="btn btn-danger w-100">
+                        Delete Permanently
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>
